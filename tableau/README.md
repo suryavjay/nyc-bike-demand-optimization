@@ -1,6 +1,6 @@
 # Bike share in Tableau
 
-**Start with [BikeShare.twbx](BikeShare.twbx)** in Tableau Desktop 2025.1 or newer. The package contains a snapshot of the seven dashboard CSVs. It works independently of the project directory. The first load may take time while Tableau reads the trip records.
+Run `make all` from the repository root, then open the generated **tableau/BikeShare.twbx** in Tableau Desktop 2025.1 or newer. The package contains a snapshot of the seven dashboard CSVs. It works independently of the project directory. The first load may take time while Tableau reads the trip records.
 
 On **Executive Overview**, clear any selected marks. Compare **Trips** and the two month bars with the [computed findings](../docs/INSIGHTS.md). Select a month bar and check that the Trips card switches to that month's count. Select it again or click empty space to restore both months.
 
