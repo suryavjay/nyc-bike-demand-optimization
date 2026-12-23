@@ -1,0 +1,109 @@
+table '_Measures'
+	lineageTag: b399dead-4367-5b54-8a00-eb4aee46f721
+
+	measure 'Total Trips' = COUNTROWS(fact_trips)
+		formatString: #,0
+		displayFolder: Ridership
+		lineageTag: 03817514-b692-57bb-9a8f-2383725b3204
+
+	measure 'Average Trip Duration (min)' = AVERAGE(fact_trips[duration_min])
+		formatString: #,0.00
+		displayFolder: Trip profile
+		lineageTag: 7ec5ad8b-e489-5b12-932b-226b5eabfda5
+
+	measure 'Median Trip Duration (min)' = MEDIAN(fact_trips[duration_min])
+		formatString: #,0.00
+		displayFolder: Trip profile
+		lineageTag: 6c0efd70-939f-54c6-b43f-c98592023204
+
+	measure 'Average Distance (km)' = AVERAGE(fact_trips[distance_km])
+		formatString: #,0.00
+		displayFolder: Trip profile
+		lineageTag: 46cf1584-3774-512b-b1b4-cba3ec079ed2
+
+	measure 'Member Share %' = DIVIDE(CALCULATE([Total Trips], KEEPFILTERS(dim_rider_type[rider_type] = "member")) + 0, [Total Trips])
+		formatString: 0.0%
+		displayFolder: Trip profile
+		lineageTag: ff18b44e-8138-52f2-b0d4-289e8a4c2def
+
+	measure 'Casual Share %' = DIVIDE(CALCULATE([Total Trips], KEEPFILTERS(dim_rider_type[rider_type] = "casual")) + 0, [Total Trips])
+		formatString: 0.0%
+		displayFolder: Trip profile
+		lineageTag: e222c656-0f88-533e-9e93-ee89b762fa44
+
+	measure 'E-bike Share %' = DIVIDE(CALCULATE([Total Trips], KEEPFILTERS(dim_bike_type[bike_type] = "electric")) + 0, [Total Trips])
+		formatString: 0.0%
+		displayFolder: Trip profile
+		lineageTag: 725561b8-538f-5e99-a9c1-1695139426e5
+
+	measure 'Round-Trip %' = DIVIDE(SUM(fact_trips[is_round_trip]), [Total Trips])
+		formatString: 0.0%
+		displayFolder: Trip profile
+		lineageTag: 61d7b70f-34a4-512b-9f5e-536917d4e829
+
+	measure 'Trips per Day' = DIVIDE([Total Trips], DISTINCTCOUNT(fact_trips[start_date_key]))
+		formatString: #,0.0
+		displayFolder: Ridership
+		lineageTag: 8c064678-a90d-56d7-b8c5-cd8165c5f683
+
+	measure 'Peak Hour' = VAR HoursWithRides = FILTER(ADDCOLUMNS(VALUES(dim_time[hour]), "@Trips", [Total Trips]), [@Trips] > 0) RETURN MINX(TOPN(1, HoursWithRides, [@Trips], DESC, dim_time[hour], ASC), dim_time[hour])
+		formatString: 00":00"
+		displayFolder: Ridership
+		lineageTag: c2a3ac8b-0fa7-5e1e-9503-c38545f195f9
+
+	measure 'Period-over-Period Trip Growth %' = VAR LastKey = MAX(fact_trips[start_date_key]) VAR FirstKey = INT(LastKey / 100) * 100 + 1 VAR PriorKey = CALCULATE(MAX(fact_trips[start_date_key]), REMOVEFILTERS(dim_date), fact_trips[start_date_key] < FirstKey) VAR PriorFirst = INT(PriorKey / 100) * 100 + 1 VAR PriorTrips = CALCULATE([Total Trips], REMOVEFILTERS(dim_date), fact_trips[start_date_key] >= PriorFirst, fact_trips[start_date_key] <= PriorKey) VAR NowTrips = CALCULATE([Total Trips], REMOVEFILTERS(dim_date), fact_trips[start_date_key] >= FirstKey, fact_trips[start_date_key] < FirstKey + 100) RETURN IF(NOT ISBLANK(PriorKey) && NOT ISBLANK(LastKey), DIVIDE(NowTrips - PriorTrips, PriorTrips))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Ridership
+		lineageTag: ac133277-d02f-505c-85b2-a63f6557412d
+
+	measure 'Departures' = IF(NOT (ISFILTERED(dim_time) || ISFILTERED(dim_rider_type) || ISFILTERED(dim_bike_type) || ISFILTERED(fact_trips)), SUM(agg_station_daily[departures]), [Total Trips])
+		formatString: #,0
+		displayFolder: Stations
+		lineageTag: 4e22049f-4d7d-5a16-9efb-2a1bf63e7cd4
+
+	measure 'Arrivals' = IF(NOT (ISFILTERED(dim_time) || ISFILTERED(dim_rider_type) || ISFILTERED(dim_bike_type) || ISFILTERED(fact_trips)), SUM(agg_station_daily[arrivals]), CALCULATE([Total Trips], USERELATIONSHIP(fact_trips[end_station_key], dim_station[station_key])))
+		formatString: #,0
+		displayFolder: Stations
+		lineageTag: 7258d8fd-0924-5fbc-852a-c513751674e5
+
+	measure 'Station Net Flow' = [Departures] - [Arrivals]
+		formatString: +#,0;-#,0;0
+		displayFolder: Stations
+		lineageTag: 64e61929-b660-5eda-b952-e00a774c02e8
+
+	measure 'Selected N' = SELECTEDVALUE('Top N'[N], 10)
+		formatString: 0
+		displayFolder: Rankings
+		lineageTag: 8971b131-e656-56a9-a3b7-0dbb9b50d414
+
+	measure 'Top N Stations' = VAR Cutoff = [Selected N] VAR Ranked = TOPN(Cutoff, ADDCOLUMNS(ALLSELECTED(dim_station[station_name]), "@Departures", [Departures], "@Key", CALCULATE(MIN(dim_station[station_key]))), [@Departures], DESC, [@Key], ASC) RETURN IF(CONTAINS(Ranked, dim_station[station_name], SELECTEDVALUE(dim_station[station_name])) && [Departures] > 0, [Departures])
+		formatString: #,0
+		displayFolder: Rankings
+		lineageTag: d5c2707e-e6ae-554e-8633-e955b7b7c93e
+
+	measure 'Top N Routes' = VAR Slot = SELECTEDVALUE('Route rank'[Position]) VAR GroupsByRoute = SUMMARIZE(fact_trips, fact_trips[start_station_key], fact_trips[end_station_key], "@Trips", COUNTROWS(fact_trips)) VAR RankedPairs = TOPN(Slot, GroupsByRoute, [@Trips], DESC, fact_trips[start_station_key], ASC, fact_trips[end_station_key], ASC) VAR ThisRoute = TOPN(1, RankedPairs, [@Trips], ASC, fact_trips[start_station_key], DESC, fact_trips[end_station_key], DESC) RETURN IF(Slot > 0 && Slot <= [Selected N] && COUNTROWS(RankedPairs) = Slot, MAXX(ThisRoute, [@Trips]))
+		formatString: #,0
+		displayFolder: Rankings
+		lineageTag: 783e9ee2-f84d-561a-b609-903f8d64b014
+
+	measure 'Route name' = VAR Slot = SELECTEDVALUE('Route rank'[Position]) VAR GroupsByRoute = SUMMARIZE(fact_trips, fact_trips[start_station_key], fact_trips[end_station_key], "@Trips", COUNTROWS(fact_trips)) VAR RankedPairs = TOPN(Slot, GroupsByRoute, [@Trips], DESC, fact_trips[start_station_key], ASC, fact_trips[end_station_key], ASC) VAR ThisRoute = TOPN(1, RankedPairs, [@Trips], ASC, fact_trips[start_station_key], DESC, fact_trips[end_station_key], DESC) VAR OriginKey = MAXX(ThisRoute, fact_trips[start_station_key]) VAR DestinationKey = MAXX(ThisRoute, fact_trips[end_station_key]) RETURN IF(Slot > 0 && Slot <= [Selected N] && COUNTROWS(RankedPairs) = Slot, LOOKUPVALUE(dim_station[station_name], dim_station[station_key], OriginKey) & " → " & LOOKUPVALUE(dim_station[station_name], dim_station[station_key], DestinationKey))
+		formatString: General
+		displayFolder: Rankings
+		lineageTag: 77a3fe3e-783f-5782-8776-81997a20fba2
+
+	measure 'Selected station' = SELECTEDVALUE(dim_station[station_name], "Select a station")
+		formatString: General
+		displayFolder: Stations
+		lineageTag: 69083d3b-8115-5f11-86cf-09c2ac01b140
+
+	column _anchor
+		dataType: string
+		isHidden
+		lineageTag: 959e0a88-98b9-56e6-ab05-ec50a8ecfafc
+		summarizeBy: none
+		sourceColumn: _anchor
+
+	partition '_Measures' = m
+		mode: import
+		source =
+			#table(type table [_anchor = text], {{"Measures"}})

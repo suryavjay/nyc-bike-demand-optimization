@@ -1,0 +1,29 @@
+table 'dim_bike_type'
+	lineageTag: 68d8c37f-78f1-5c01-affb-1bdd359f0ad5
+
+	column bike_type_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 36c38823-af8a-5eba-911f-a43ff63efde1
+		summarizeBy: none
+		sourceColumn: bike_type_key
+
+	column bike_type
+		dataType: string
+		lineageTag: 00bfeaf2-2042-56a6-bcab-74c8e696a25e
+		summarizeBy: none
+		sourceColumn: bike_type
+
+	partition 'dim_bike_type' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {"/", "\"}) & "/dim_bike_type.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Headers, {
+			        {"bike_type_key", Int64.Type},
+			        {"bike_type", type text}
+			    }, "en-US")
+			in
+			    Typed

@@ -1,0 +1,14 @@
+table 'Top N'
+	lineageTag: 5cd02533-e581-5aef-a65e-03bf853ece4d
+
+	column N
+		dataType: int64
+		formatString: 0
+		lineageTag: 9fa0796c-fe48-5603-9ac7-310ff3c53bb1
+		summarizeBy: none
+		sourceColumn: N
+
+	partition 'Top N' = m
+		mode: import
+		source =
+			#table(type table [N = Int64.Type], List.Transform({1..50}, each {_}))

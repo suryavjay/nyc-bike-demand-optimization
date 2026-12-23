@@ -1,0 +1,14 @@
+table 'Route rank'
+	lineageTag: b73b7f02-32d4-53cb-ab32-e0dbc0af6bd7
+
+	column Position
+		dataType: int64
+		formatString: 0
+		lineageTag: 45b63ee5-79e6-5983-897b-53af47a80d9b
+		summarizeBy: none
+		sourceColumn: Position
+
+	partition 'Route rank' = m
+		mode: import
+		source =
+			#table(type table [Position = Int64.Type], List.Transform({1..50}, each {_}))

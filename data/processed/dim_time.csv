@@ -1,0 +1,25 @@
+time_key,hour,day_part
+0,0,Night
+1,1,Night
+2,2,Night
+3,3,Night
+4,4,Night
+5,5,Night
+6,6,Night
+7,7,Morning Peak
+8,8,Morning Peak
+9,9,Morning Peak
+10,10,Midday
+11,11,Midday
+12,12,Midday
+13,13,Midday
+14,14,Midday
+15,15,Midday
+16,16,Evening Peak
+17,17,Evening Peak
+18,18,Evening Peak
+19,19,Evening Peak
+20,20,Night
+21,21,Night
+22,22,Night
+23,23,Night

@@ -1,0 +1,54 @@
+table 'dim_station'
+	lineageTag: b62c461a-5da9-5d94-883a-0b2488ae1b95
+
+	column station_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 61a63305-a639-5eca-8f6b-24299bec21ae
+		summarizeBy: none
+		sourceColumn: station_key
+
+	column station_id
+		dataType: string
+		lineageTag: fb608374-71b3-526b-bb6a-80e71246d262
+		summarizeBy: none
+		sourceColumn: station_id
+
+	column station_name
+		dataType: string
+		lineageTag: 39fed651-3eee-5762-bd59-0fd2f2f7ae72
+		summarizeBy: none
+		sourceColumn: station_name
+
+	column latitude
+		dataType: double
+		dataCategory: Latitude
+		formatString: 0.000000
+		lineageTag: 91230c87-0ff6-5fde-bfd7-ce481da129a5
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		dataCategory: Longitude
+		formatString: 0.000000
+		lineageTag: d5eabf8c-4dbf-5d2f-9944-920e76a6a9f9
+		summarizeBy: none
+		sourceColumn: longitude
+
+	partition 'dim_station' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {"/", "\"}) & "/dim_station.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Headers, {
+			        {"station_key", Int64.Type},
+			        {"station_id", type text},
+			        {"station_name", type text},
+			        {"latitude", type number},
+			        {"longitude", type number}
+			    }, "en-US")
+			in
+			    Typed

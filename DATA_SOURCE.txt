@@ -1,0 +1,3 @@
+REAL | NYC bike share
+202601  202601-citibike-tripdata.zip  353829139 bytes  SHA256 8d579be9515f797739f0ff907576da44f25413bc677e1286a876696a71ae9755  https://s3.amazonaws.com/tripdata/202601-citibike-tripdata.zip
+202607  202607-citibike-tripdata.zip  974302094 bytes  SHA256 9aeb4f2a1744ce4a81ab5a2bc999bb3e7794fc0a010415e64aeb80283a0c21c0  https://s3.amazonaws.com/tripdata/202607-citibike-tripdata.zip

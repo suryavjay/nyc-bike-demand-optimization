@@ -1,0 +1,37 @@
+table 'dim_time'
+	lineageTag: 0a621e69-9464-59a5-9c35-bcf081cbdfb2
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b5e94a26-d303-5c2c-9ccc-55b295eb837b
+		summarizeBy: none
+		sourceColumn: time_key
+
+	column hour
+		dataType: int64
+		formatString: 00
+		lineageTag: 8ed6c015-3c7b-5526-99ed-c0e3ea2ab198
+		summarizeBy: none
+		sourceColumn: hour
+
+	column day_part
+		dataType: string
+		lineageTag: 5ab1f93c-21a4-5940-afa5-d00fc3f47b27
+		summarizeBy: none
+		sourceColumn: day_part
+
+	partition 'dim_time' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {"/", "\"}) & "/dim_time.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Headers, {
+			        {"time_key", Int64.Type},
+			        {"hour", Int64.Type},
+			        {"day_part", type text}
+			    }, "en-US")
+			in
+			    Typed

@@ -1,0 +1,32 @@
+relationship a783e313-f38a-5952-9cc0-5c99376f6812
+	fromColumn: fact_trips.start_date_key
+	toColumn: dim_date.date_key
+
+relationship 9df414f8-8b4d-55dc-868d-28cc5bcfe1e3
+	fromColumn: fact_trips.start_time_key
+	toColumn: dim_time.time_key
+
+relationship a5a180a4-c38a-587d-baf1-4365b496af44
+	fromColumn: fact_trips.start_station_key
+	toColumn: dim_station.station_key
+
+relationship 9270e688-d06c-5c59-8131-b3812d0dcb6a
+	isActive: false
+	fromColumn: fact_trips.end_station_key
+	toColumn: dim_station.station_key
+
+relationship 6ee4b529-1ee0-5de8-91a9-5390c84ab90d
+	fromColumn: fact_trips.rider_type_key
+	toColumn: dim_rider_type.rider_type_key
+
+relationship 47337a78-e8bb-57c8-995a-dfd1b43acd95
+	fromColumn: fact_trips.bike_type_key
+	toColumn: dim_bike_type.bike_type_key
+
+relationship 36408cf9-41af-5a19-966f-4fff26566d44
+	fromColumn: agg_station_daily.station_key
+	toColumn: dim_station.station_key
+
+relationship e54a93b2-8dc5-5ec0-90bc-475223598469
+	fromColumn: agg_station_daily.date_key
+	toColumn: dim_date.date_key

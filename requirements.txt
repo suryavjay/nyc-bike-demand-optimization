@@ -1,0 +1,5 @@
+duckdb==2.0.1
+holidays==0.111
+pytest==9.2.0
+jsonschema==4.26.0
+lxml==6.2.1

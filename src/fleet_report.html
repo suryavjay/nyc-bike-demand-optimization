@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NYC Bike Share · Fleet rebalancing</title>
+    <style>
+      /*__FONT__*/
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #19232c;
+        --muted: #56616d;
+        --blue: #1257d3;
+        --light: #edf3ff;
+        --line: #e1e5e9;
+        --orange: #ce541a;
+        --grey: #b8c2cb;
+        font:
+          15px/1.45 "Instrument Sans",
+          sans-serif;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      body {
+        background: white;
+      }
+      button,
+      select {
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        background: white;
+        border: 1px solid #ced4db;
+        border-radius: 7px;
+        min-height: 40px;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 550;
+        padding: 0 14px;
+      }
+      button:hover,
+      select:hover {
+        background-color: #f2f5f9;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button,
+      select,
+      a {
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      canvas:focus-visible {
+        outline: 3px solid #0867ea;
+        outline-offset: 2px;
+      }
+      ::selection {
+        background: #d2e2ff;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      header,
+      .row,
+      .brand,
+      nav,
+      .pair,
+      .key,
+      .data,
+      .controls,
+      .mapkey,
+      .tools,
+      .timeline {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        height: 68px;
+        justify-content: space-between;
+        padding: 0 30px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+      }
+      .brand {
+        gap: 11px;
+        font-size: 21px;
+        letter-spacing: -0.04em;
+        font-weight: 680;
+      }
+      .brand svg {
+        width: 38px;
+        height: 30px;
+        color: var(--blue);
+        stroke-width: 2.2;
+      }
+      .brand span {
+        border-left: 1px solid #cdd3d9;
+        padding-left: 16px;
+        margin-left: 6px;
+        color: var(--muted);
+        font-size: 15px;
+        font-weight: 470;
+        letter-spacing: 0;
+      }
+      nav {
+        gap: 10px;
+      }
+      nav button:first-child,
+      #close {
+        border-color: transparent;
+      }
+      nav button {
+        min-height: 37px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: clamp(455px, 39vw, 570px) 1fr;
+        min-height: calc(100svh - 68px);
+      }
+      article {
+        padding: clamp(24px, 2.25vw, 38px) clamp(26px, 2.65vw, 44px) 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 23px;
+      }
+      h1 {
+        font-size: clamp(29px, 2.5vw, 40px);
+        letter-spacing: -0.038em;
+        line-height: 1.14;
+        font-weight: 625;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.025em;
+        line-height: 1.3;
+        font-weight: 620;
+      }
+      p,
+      .note {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      h1 + p {
+        margin-top: 7px;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .controls {
+        gap: 12px;
+        align-items: flex-end;
+      }
+      label {
+        flex: 1;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      label:first-child {
+        flex: 1.12;
+      }
+      select {
+        font-size: 14px;
+        font-weight: 500;
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 0 28px 0 11px;
+        appearance: none;
+        background: white
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23344251' stroke-width='1.6'/%3E%3C/svg%3E")
+          no-repeat right 9px center;
+      }
+      .tabs {
+        display: flex;
+        gap: 25px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        padding: 0 1px 10px;
+        border: none;
+        background: none;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        font-size: 14px;
+        min-height: 32px;
+      }
+      .tabs button[aria-pressed="true"] {
+        border-color: var(--blue);
+        color: var(--blue);
+        font-weight: 620;
+      }
+      .tabs button:hover {
+        color: var(--blue);
+      }
+      #panels {
+        margin-top: -3px;
+      }
+      .headline {
+        font-size: 22px;
+        font-weight: 565;
+        line-height: 1.28;
+        letter-spacing: -0.028em;
+        text-wrap: balance;
+      }
+      .headline b {
+        color: var(--blue);
+        font-weight: 640;
+      }
+      .headline + p {
+        margin-top: 6px;
+      }
+      .key {
+        gap: 16px;
+        font-size: 13px;
+        color: var(--muted);
+        margin: 19px 0 8px;
+      }
+      .pair {
+        gap: 7px;
+      }
+      .sw {
+        width: 10px;
+        height: 10px;
+        display: inline-block;
+        border-radius: 2px;
+        background: var(--blue);
+      }
+      .sw.g {
+        background: var(--grey);
+      }
+      .mapkey .sw {
+        border-radius: 50%;
+      }
+      .sw.out {
+        background: var(--orange);
+      }
+      .chart {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        position: relative;
+        margin: 16px 0 24px;
+        padding-top: 3px;
+      }
+      #axis,
+      #bars {
+        height: 139px;
+        position: relative;
+      }
+      #axis span {
+        position: absolute;
+        left: 0;
+        transform: translateY(50%);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #bars {
+        display: flex;
+        align-items: stretch;
+      }
+      #bars i {
+        position: absolute;
+        width: 100%;
+        border-top: 1px solid var(--line);
+        pointer-events: none;
+      }
+      #bars button {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: end;
+        gap: 3px;
+        border: none;
+        padding: 0;
+        background: none;
+        min-width: 0;
+        border-radius: 0;
+      }
+      #bars button:hover,
+      #bars button[aria-pressed="true"] {
+        background: #1655cf0a;
+      }
+      #bars button span {
+        width: 28%;
+        max-width: 20px;
+        background: var(--grey);
+        border-radius: 3px 3px 0 0;
+      }
+      #bars button span + span {
+        background: var(--blue);
+      }
+      #bars button small {
+        position: absolute;
+        bottom: -22px;
+        font-weight: 480;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #bars button[aria-pressed="true"] small {
+        font-weight: 680;
+        color: var(--blue);
+      }
+      #chartTip {
+        position: absolute;
+        bottom: 95%;
+        padding: 8px 11px;
+        background: #172332;
+        color: white;
+        pointer-events: none;
+        border-radius: 6px;
+        font-size: 13px;
+        z-index: 4;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-weight: 475;
+      }
+      th {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      td:last-child {
+        font-weight: 620;
+      }
+      tr.selected td {
+        color: var(--blue);
+        font-weight: 600;
+      }
+      #resultTable {
+        margin: 30px 0 21px;
+      }
+      #distance p {
+        margin-top: 5px;
+      }
+      #distance strong {
+        font-weight: 620;
+        color: var(--ink);
+      }
+      .subnote {
+        margin-top: auto;
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .subnote button {
+        font-size: inherit;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        color: var(--blue);
+      }
+      #map {
+        background: #d4e4ee;
+        height: calc(100svh - 68px);
+        min-height: 505px;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        overflow: hidden;
+        isolation: isolate;
+        border-left: 1px solid var(--line);
+      }
+      canvas {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      .mapkey,
+      .tools,
+      .timeline,
+      #station {
+        position: absolute;
+        background: white;
+        border: 1px solid #20344320;
+        box-shadow: 0 2px 6px #233b5512;
+        border-radius: 9px;
+      }
+      .mapkey {
+        top: 20px;
+        left: 20px;
+        gap: 16px;
+        font-size: 13px;
+        padding: 11px 15px;
+        font-weight: 540;
+      }
+      .tools {
+        top: 20px;
+        right: 20px;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .tools button,
+      .timeline button {
+        border: none;
+        padding: 0;
+        width: 40px;
+        border-radius: 0;
+      }
+      .tools button + button {
+        border-top: 1px solid var(--line);
+      }
+      .tools button:focus-visible,
+      .timeline button:focus-visible {
+        outline-offset: -3px;
+      }
+      .timeline {
+        bottom: 34px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        padding: 5px;
+        gap: 3px;
+      }
+      .timeline select {
+        width: 166px;
+        border: 0;
+        margin: 0;
+        font-weight: 580;
+      }
+      .timeline button {
+        border-radius: 5px;
+      }
+      #mapfooter {
+        position: absolute;
+        bottom: 3px;
+        right: 5px;
+        font-size: 11px;
+        color: #414d56;
+        background: #ffffffdb;
+        padding: 1px 5px;
+      }
+      #station {
+        left: 20px;
+        bottom: 101px;
+        width: min(330px, calc(100% - 40px));
+        padding: 14px 16px;
+        font-size: 14px;
+      }
+      #station button {
+        width: 28px;
+        min-height: 28px;
+        padding: 0;
+        border: none;
+      }
+      #station p {
+        margin-top: 3px;
+      }
+      dialog {
+        border: none;
+        border-radius: 14px;
+        padding: 28px;
+        width: min(540px, 92vw);
+        color: inherit;
+        max-height: 88svh;
+      }
+      dialog::backdrop {
+        background: #16253570;
+      }
+      dialog h2 {
+        font-size: 23px;
+      }
+      dialog h3 {
+        font-size: 15px;
+        margin: 18px 0 5px;
+      }
+      dialog p {
+        margin-bottom: 10px;
+      }
+      #close {
+        padding: 0;
+        width: 38px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mob {
+        display: none;
+      }
+      @media (min-width: 851px) and (max-height: 770px) {
+        article {
+          gap: 17px;
+          padding-top: 20px;
+          padding-bottom: 18px;
+        }
+        #axis,
+        #bars {
+          height: 112px;
+        }
+        #resultTable {
+          margin-bottom: 16px;
+        }
+        th,
+        td {
+          padding: 7px 0;
+        }
+        .key {
+          margin-top: 14px;
+        }
+      }
+      @media (max-width: 850px) {
+        main {
+          display: flex;
+          flex-direction: column;
+        }
+        article {
+          display: contents;
+        }
+        header {
+          height: 58px;
+          padding: 0 18px;
+        }
+        .brand span {
+          display: none;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 7px;
+        }
+        .brand svg {
+          width: 32px;
+        }
+        nav {
+          gap: 6px;
+        }
+        nav button {
+          padding: 0 8px;
+          min-height: 42px;
+        }
+        .desktop {
+          display: none;
+        }
+        .mob {
+          display: inline;
+        }
+        #intro,
+        .controls,
+        .tabs,
+        #panels,
+        .subnote {
+          margin: 0 20px;
+        }
+        #intro {
+          margin-top: 22px;
+        }
+        .controls {
+          margin-top: 17px;
+          gap: 8px;
+        }
+        #map {
+          order: 2;
+          position: relative;
+          border: none;
+          height: clamp(340px, 46svh, 490px);
+          min-height: 0;
+          margin: 18px 0 20px;
+          top: auto;
+          width: 100%;
+        }
+        .tabs {
+          order: 3;
+        }
+        #panels {
+          order: 4;
+          margin-top: 18px;
+        }
+        .subnote {
+          order: 5;
+          margin-block: 22px;
+        }
+        #intro,
+        .controls {
+          order: 1;
+        }
+        .mapkey {
+          left: 12px;
+          top: 12px;
+          padding: 9px 11px;
+          gap: 12px;
+        }
+        .tools {
+          right: 12px;
+          top: 12px;
+        }
+        .timeline {
+          bottom: 22px;
+          padding: 2px;
+        }
+        .timeline select {
+          width: 160px;
+        }
+        .timeline button,
+        .tools button {
+          width: 44px;
+          min-height: 44px;
+        }
+        #station {
+          bottom: 80px;
+        }
+        select {
+          min-height: 44px;
+          font-size: 13px;
+          padding-left: 8px;
+        }
+        #axis,
+        #bars {
+          height: 134px;
+        }
+        .tabs button {
+          min-height: 42px;
+        }
+        #bars button {
+          gap: 2px;
+        }
+        .headline {
+          font-size: 21px;
+        }
+      }
+      @media (max-width: 420px) {
+        #intro,
+        .controls,
+        .tabs,
+        #panels,
+        .subnote {
+          margin-inline: 15px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        header {
+          padding: 0 13px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        label:first-child {
+          flex: 1.08;
+        }
+        .controls select {
+          font-size: 12px;
+          padding-right: 20px;
+          background-position: right 4px center;
+        }
+        #bars button small {
+          font-size: 11px;
+        }
+        table {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 355px) {
+        .controls {
+          flex-wrap: wrap;
+        }
+        .controls label {
+          flex: 1 1 100%;
+        }
+        nav button span {
+          display: none !important;
+        }
+      }
+
+      @media (min-width: 851px) {
+        header {
+          position: sticky;
+          top: 0;
+          background: white;
+          z-index: 5;
+        }
+        main {
+          height: calc(100svh - 68px);
+          min-height: 0;
+        }
+        article {
+          overflow: auto;
+          scrollbar-width: thin;
+          scrollbar-color: #cad3dc transparent;
+        }
+        #map {
+          position: relative;
+          min-height: 0;
+          height: 100%;
+        }
+      }
+      @media (min-width: 851px) and (max-height: 950px) {
+        article {
+          gap: clamp(14px, calc(5vh - 23px), 23px);
+          padding-block: clamp(16px, calc(7vh - 36px), 30px);
+        }
+        #axis,
+        #bars {
+          height: clamp(104px, calc(28vh - 118px), 139px);
+        }
+        #resultTable {
+          margin-bottom: 16px;
+        }
+        th,
+        td {
+          padding: clamp(6px, calc(2vh - 10px), 10px) 0;
+        }
+        .key {
+          margin-top: 14px;
+        }
+        .chart {
+          margin-top: 12px;
+        }
+      }
+      #rank td:first-child {
+        max-width: 225px;
+      }
+      .tools button:focus-visible {
+        outline-offset: -3px;
+      }
+      @media (max-width: 850px) {
+        canvas {
+          touch-action: pan-y;
+        }
+        .tools button {
+          width: 44px;
+        }
+        .mapkey {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 30" aria-hidden="true">
+          <circle cx="9" cy="20" r="7" />
+          <circle cx="33" cy="20" r="7" />
+          <path d="M9 20 16 8l6 12H9m13 0 6-12H16l-2-4m-4 0h8m15 16L26 3h6" /></svg
+        >Bike Share<span>New York City</span>
+      </div>
+      <nav>
+        <button id="method" aria-label="Method">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5m0-9v.5" /></svg
+          ><span>Method</span></button
+        ><button id="export" aria-label="Download shift results as CSV">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg
+          ><span class="desktop">Download CSV</span><span class="mob">CSV</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <div id="intro">
+          <h1>Fleet rebalancing</h1>
+          <p>July 25–31, 2026 &nbsp;·&nbsp; 500 stations &nbsp;·&nbsp; 14 simulated shifts</p>
+        </div>
+        <div class="controls">
+          <label
+            >Forecast<select id="strategy">
+              <option value="day_type">Day-type average</option>
+              <option value="xgboost">XGBoost</option>
+              <option value="week_lag">Previous week</option>
+            </select></label
+          >
+          <label
+            >Station size / shift limit<select id="scenario">
+              <option value="30-500">30 docks · 500 bikes</option>
+              <option value="20-500">20 docks · 500 bikes</option>
+              <option value="40-500">40 docks · 500 bikes</option>
+              <option value="30-250">30 docks · 250 bikes</option>
+              <option value="30-1000">30 docks · 1,000 bikes</option>
+            </select></label
+          >
+        </div>
+        <div class="tabs">
+          <button id="impact" aria-pressed="true">Service impact</button
+          ><button id="accuracy" aria-pressed="false">Forecast error</button
+          ><button id="detail" aria-pressed="false">Stations</button>
+        </div>
+        <div id="panels">
+          <div id="results">
+            <div aria-live="polite">
+              <div class="headline" id="finding"></div>
+              <p id="context"></p>
+            </div>
+            <div class="key">
+              <span class="pair"><i class="sw g"></i>No transfers</span
+              ><span class="pair"><i class="sw"></i>Rebalanced</span>
+            </div>
+            <figure
+              class="chart"
+              aria-label="Simulated failed events by day. Choose a bar to view a full day."
+            >
+              <div id="axis"></div>
+              <div id="bars"></div>
+              <div id="chartTip" hidden></div>
+            </figure>
+            <table id="resultTable"></table>
+            <div id="distance"></div>
+          </div>
+          <div id="other" hidden></div>
+        </div>
+        <p class="subnote">
+          Each shift starts with stations half full. The replay uses real ride times and assumed inventories.
+          <button id="details">View assumptions</button>
+        </p>
+      </article>
+      <section id="map" aria-label="Simulated station transfers">
+        <canvas
+          tabindex="0"
+          aria-label="Station map. Use arrow keys to pan, plus or minus to zoom. Select Stations for a text view."
+        ></canvas>
+        <div class="mapkey">
+          <span class="pair"><i class="sw"></i>Net inflow</span
+          ><span class="pair"><i class="sw out"></i>Net outflow</span>
+        </div>
+        <div class="tools">
+          <button aria-label="Zoom in" id="plus">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg></button
+          ><button aria-label="Zoom out" id="minus">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button
+          ><button id="reset" aria-label="Fit stations to map">
+            <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+          </button>
+        </div>
+        <div id="station" hidden></div>
+        <div class="timeline">
+          <button id="prev" aria-label="Previous period">
+            <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button
+          ><select aria-label="Choose a day or shift" id="time"></select
+          ><button id="next" aria-label="Next period">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div id="mapfooter">NYC Planning · US Census Bureau</div>
+      </section>
+    </main>
+    <dialog id="info">
+      <div class="row">
+        <h2>How the replay works</h2>
+        <button aria-label="Close" id="close">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <h3>Data and scope</h3>
+      <p>
+        6,780,883 valid bike-share rides from January and July 2026. The 500 busiest stations on July 1–7 were
+        selected by total pickups and returns. July 25–31 was held out for evaluation.
+      </p>
+      <h3>Forecasts</h3>
+      <p>
+        At 7 am and 4 pm we predict the next three hours. The day-type average uses the same hour on
+        comparable days in the prior 21 days, separating weekdays from weekends and holidays. XGBoost uses 17
+        features, including recent demand. The previous-week forecast repeats the same hour seven days
+        earlier.
+      </p>
+      <h3>Simulated bike moves</h3>
+      <p>
+        The dock count applies to every station. The bike limit caps transfers across the network per shift.
+        Each station starts half full. Predicted net flows beyond one third of capacity trigger transfers.
+        OR-Tools matches supply and demand at minimum straight-line distance.
+      </p>
+      <p>
+        Gray marks stations with balanced transfers. Blue marks stations receiving more bikes than they send,
+        orange the reverse. Larger circles mean a larger net transfer. Select a station for its individual
+        connections. The map shows planned bike transfers, not rider journeys.
+      </p>
+      <h3>What counts as a failure?</h3>
+      <p>
+        A pickup at an empty station or a return at a full one. Each event is replayed independently.
+        Inventories, dock sizes, truck routes and rider choices were unavailable. Results describe a
+        simulation, not observed service gains.
+      </p>
+      <h3>Sources</h3>
+      <p>
+        <a href="https://s3.amazonaws.com/tripdata/202601-citibike-tripdata.zip">January rides</a> ·
+        <a href="https://s3.amazonaws.com/tripdata/202607-citibike-tripdata.zip">July rides</a> ·
+        <a href="https://data.cityofnewyork.us/d/wmsu-5muw">NYC census blocks</a> ·
+        <a href="https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_34_tabblock20.zip"
+          >New Jersey census blocks</a
+        >
+      </p>
+    </dialog>
+    <!-- __LICENSE__ -->
+    <script>
+      const db = __PAYLOAD__;
+      const $ = (id) => document.getElementById(id),
+        num = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 1 }),
+        pct = (a, b) => Math.abs(100 * (1 - a / b)).toFixed(1) + "%",
+        days = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"],
+        names = { week_lag: "Previous week", day_type: "Day-type average", xgboost: "XGBoost" };
+      const periods = [["Full week", 0, 14]];
+      days.forEach((d, i) => {
+        for (const [suffix, offset, len] of [
+          ["", 0, 2],
+          [" · 7 am", 0, 1],
+          [" · 4 pm", 1, 1],
+        ])
+          periods.push([d + ", Jul " + (25 + i) + suffix, i * 2 + offset, i * 2 + offset + len]);
+      });
+      periods.forEach(([name], i) => $("time").add(new Option(name, i)));
+      let currentScope = "";
+      let tab = "impact",
+        list = [],
+        arcs = [],
+        pick = null,
+        hover = null,
+        selection = [],
+        lo = 0,
+        hi = 14;
+      const sum = (arr, key) => arr.reduce((a, b) => a + Number(b[key]), 0);
+      const fmt = (row) =>
+        ["events", "empty", "full", "misses", "moved", "nearest_km", "bike_km"].reduce(
+          (a, k) => ({ ...a, [k]: sum(row, k) }),
+          {},
+        );
+      function table(headers, rows) {
+        return (
+          "<thead><tr>" +
+          headers.map((x) => "<th>" + x + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              ([selected, ...cells]) =>
+                '<tr class="' +
+                (selected ? "selected" : "") +
+                '">' +
+                cells.map((c) => "<td>" + c + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody>"
+        );
+      }
+      function update() {
+        const model = $("strategy").value,
+          sc = $("scenario").value,
+          key = sc + "-" + model;
+        const [period, start, end] = periods[+$("time").value];
+        lo = start;
+        hi = end;
+        const idx = +$("time").value;
+        $("prev").disabled = idx === 0;
+        $("next").disabled = idx === periods.length - 1;
+        const series = (m) => db.shifts.filter((r) => r.capacity + "-" + r.budget === sc && r.method === m);
+        const base = series("none"),
+          plan = series(model),
+          slice = (a) => a.slice(lo, hi),
+          b = fmt(slice(base)),
+          p = fmt(slice(plan)),
+          diff = b.misses - p.misses;
+        selection = ["none", ...Object.keys(names)].flatMap((m) => slice(series(m)));
+        $("finding").innerHTML =
+          "<b>" +
+          pct(p.misses, b.misses) +
+          "</b> " +
+          (diff >= 0 ? "fewer" : "more") +
+          " failed pickups and returns";
+        $("context").textContent =
+          num(Math.abs(diff)) +
+          " " +
+          (diff >= 0 ? "failures avoided" : "additional failures") +
+          " across " +
+          num(p.events) +
+          " events.";
+        $("resultTable").innerHTML = table(
+          ["Simulated failures", "No transfers", "Rebalanced"],
+          [
+            ["Pickups", "empty"],
+            ["Returns", "full"],
+            ["Total", "misses"],
+          ].map(([n, k]) => [k === "misses", n, num(b[k]), num(p[k])]),
+        );
+        $("distance").innerHTML =
+          '<div class="row"><h2>Transfer distance</h2><b style="color:var(--blue)">' +
+          (p.nearest_km ? pct(p.bike_km, p.nearest_km) + " shorter" : "No moves") +
+          "</b></div><p>" +
+          num(p.moved) +
+          " bike transfers covered <strong>" +
+          num(p.bike_km) +
+          " bike-km</strong>, compared with " +
+          num(p.nearest_km) +
+          " using nearest-first matching.</p>";
+        const pairs = days.map((d, i) => [base, plan].map((a) => sum(a.slice(i * 2, i * 2 + 2), "misses"))),
+          max = Math.ceil(Math.max(...pairs.flat()) / 3000) * 3000;
+        $("axis").innerHTML = "";
+        $("bars").innerHTML = "";
+        $("chartTip").hidden = true;
+        for (let i = 0; i <= 3; i++) {
+          let pos = 'style="bottom:' + (i * 100) / 3 + '%"';
+          $("axis").innerHTML += "<span " + pos + ">" + (i ? (max * i) / 3000 + "k" : "0") + "</span>";
+          $("bars").innerHTML += "<i " + pos + "></i>";
+        }
+        pairs.forEach(([x, y], i) => {
+          const btn = document.createElement("button"),
+            active = hi - lo < 14 && Math.floor(lo / 2) === i;
+          btn.setAttribute("aria-pressed", active);
+          btn.setAttribute(
+            "aria-label",
+            days[i] +
+              " " +
+              (25 + i) +
+              ", " +
+              x +
+              " failures before, " +
+              y +
+              " after. " +
+              (active ? "Show full week" : "Show day"),
+          );
+          btn.innerHTML =
+            '<span style="height:' +
+            (x * 100) / max +
+            '%"></span><span style="height:' +
+            (y * 100) / max +
+            '%"></span><small>' +
+            days[i] +
+            "</small>";
+          btn.onclick = (e) => {
+            const eventKey = e.detail === 0;
+            changeTime(active ? 0 : 1 + i * 3);
+            if (eventKey) $("bars").children[i + 4].focus({ preventScroll: true });
+          };
+          btn.onmouseenter = btn.onfocus = () => {
+            let tip = $("chartTip");
+            tip.hidden = false;
+            tip.textContent = days[i] + " " + (25 + i) + "  ·  " + num(x) + " before, " + num(y) + " after";
+            tip.style[i < 3 ? "right" : "left"] = "auto";
+            tip.style[i < 3 ? "left" : "right"] = "0";
+          };
+          btn.onmouseleave = btn.onblur = () => {
+            $("chartTip").hidden = true;
+          };
+          $("bars").append(btn);
+        });
+        arcs = slice(db.moves[key]).flat();
+        const data = {};
+        for (const [a, c, q] of arcs) {
+          for (const i of [a, c]) data[i] ??= { id: i, add: 0, out: 0 };
+          data[a].out += q;
+          data[c].add += q;
+        }
+        list = Object.values(data)
+          .map((s) => ({ ...s, net: s.add - s.out, total: s.add + s.out }))
+          .sort((a, b) => b.total - a.total);
+        if (!list.some((s) => s.id === pick)) pick = null;
+        hover = null;
+        $("results").hidden = tab !== "impact";
+        $("other").hidden = tab === "impact";
+        if (tab === "accuracy") {
+          const rows = Object.keys(names).map((k) => {
+            const a = db.scores.filter((s) => s.method === k).map((s) => +s.mae);
+            return [k === model, names[k], ...a.map((x) => x.toFixed(3)), ((a[0] + a[1]) / 2).toFixed(3)];
+          });
+          $("other").innerHTML =
+            '<h2>Forecast error over the full week</h2><p style="margin:9px 0 16px">Mean absolute error in rides per station-hour. Lower is better. The selected forecast is highlighted.</p><table>' +
+            table(["Forecast", "Pickups", "Returns", "Mean"], rows) +
+            '</table><p style="margin-top:18px">The day-type average had the lowest error over 21,000 station-hours, beating the previous week by 15.0%. XGBoost improved on the previous week by 13.7%.</p><h2 style="margin-top:24px">Simulated failures</h2><p>' +
+            period +
+            " · Same dock capacity and transfer limit</p><table>" +
+            table(
+              ["Forecast", "Transfers", "Failures"],
+              ["none", ...Object.keys(names)].map((k) => {
+                const r = fmt(slice(series(k)));
+                return [k === model, names[k] || "No transfers", num(r.moved), num(r.misses)];
+              }),
+            ) +
+            "</table>";
+        }
+        if (tab === "detail") {
+          $("other").innerHTML =
+            '<h2>Station transfers</h2><p style="margin:6px 0 14px">' +
+            period +
+            " · " +
+            list.length +
+            ' stations with bike transfers</p><label>View a station<select id="search"><option value="">All stations</option></select></label><div id="rank"></div>';
+          const search = $("search");
+          [...list]
+            .sort((a, b) => db.stations[a.id][0].localeCompare(db.stations[b.id][0]))
+            .forEach((s) => search.add(new Option(db.stations[s.id][0], s.id)));
+          search.onchange = () => choose(+search.value || null, true);
+          rank();
+        }
+        if (w && currentScope !== key) {
+          currentScope = key;
+          fit();
+        } else paint();
+      }
+      function rank() {
+        if (tab !== "detail") return;
+        $("search").value = pick || "";
+        const sel = pick ? list.filter((s) => s.id === pick) : list.slice(0, 8);
+        $("rank").innerHTML =
+          '<table style="white-space:normal;width:100%">' +
+          table(
+            ["Station", "In", "Out", "Net"],
+            sel.map((s) => [
+              s.id === pick,
+              '<button data-id="' +
+                s.id +
+                '" style="font-size:13px;padding:0 9px 0 0;text-align:left;background:none;border:none;min-height:24px"></button>',
+              s.add,
+              s.out,
+              (s.net > 0 ? "+" : "") + s.net,
+            ]),
+          ) +
+          "</table>";
+        if (pick) {
+          const connected = {};
+          for (const [a, b, q] of arcs) {
+            if (a !== pick && b !== pick) continue;
+            const id = a === pick ? b : a;
+            connected[id] ??= { id, sent: 0, received: 0 };
+            connected[id][a === pick ? "sent" : "received"] += q;
+          }
+          const links = Object.values(connected).sort((a, b) => b.sent + b.received - a.sent - a.received);
+          $("rank").insertAdjacentHTML(
+            "beforeend",
+            '<h2 style="margin-top:24px">Connected stations</h2><p style="margin:6px 0 10px">Bikes sent and received by the selected station.</p><table style="white-space:normal">' +
+              table(
+                ["Other station", "Sent", "Received"],
+                links.map((x) => [
+                  false,
+                  '<button style="padding:0 8px 0 0;border:0;font-size:13px;text-align:left;min-height:25px" data-id="' +
+                    x.id +
+                    '"></button>',
+                  x.sent,
+                  x.received,
+                ]),
+              ) +
+              "</table>",
+          );
+        } else
+          $("rank").insertAdjacentHTML(
+            "beforeend",
+            '<p style="margin-top:10px">Showing the busiest stations by transfer volume.</p>',
+          );
+        $("rank")
+          .querySelectorAll("button")
+          .forEach((b) => {
+            b.textContent = db.stations[b.dataset.id][0];
+            b.onclick = () => choose(+b.dataset.id, true);
+          });
+      }
+      function changeTime(i) {
+        $("time").value = i;
+        update();
+      }
+      $("prev").onclick = () => changeTime(+$("time").value - 1);
+      $("next").onclick = () => changeTime(+$("time").value + 1);
+      for (const k of ["time", "strategy", "scenario"]) $(k).onchange = update;
+      for (const k of ["impact", "accuracy", "detail"])
+        $(k).onclick = () => {
+          tab = k;
+          document
+            .querySelectorAll(".tabs button")
+            .forEach((b) => b.setAttribute("aria-pressed", b.id === tab));
+          update();
+        };
+      $("method").onclick = $("details").onclick = () => $("info").showModal();
+      $("close").onclick = () => $("info").close();
+      $("export").onclick = () => {
+        let csv = [
+          Object.keys(selection[0]).join(","),
+          ...selection.map((r) => Object.values(r).join(",")),
+        ].join("\n");
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = "BikeShare-" + $("scenario").value + "-" + lo + "-" + hi + ".csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      const canvas = document.querySelector("canvas"),
+        ctx = canvas.getContext("2d"),
+        paths = db.blocks.map((d) => new Path2D(d)),
+        back = document.createElement("canvas"),
+        g = back.getContext("2d");
+      let w,
+        h,
+        ratio,
+        scale,
+        cx,
+        cy,
+        baseZoom,
+        drag = null,
+        points = [],
+        frame;
+      const xy = (lng, lat) => [(lng + 74) * 16800, (40.75 - lat) * 22200],
+        point = (id) => xy(...db.stations[id].slice(1)),
+        screen = ([x, y]) => [(x - cx) * scale + w / 2, (y - cy) * scale + h / 2];
+      function resize() {
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        ratio = Math.min(2, devicePixelRatio || 1);
+        for (const c of [canvas, back]) {
+          c.width = Math.round(w * ratio);
+          c.height = Math.round(h * ratio);
+        }
+        fit();
+      }
+      function fit() {
+        const scope = $("scenario").value + "-" + $("strategy").value;
+        currentScope = scope;
+        const pts = Array.from(new Set(db.moves[scope].flat().flatMap(([a, b]) => [a, b])), point);
+        const xs = pts.map((p) => p[0]),
+          ys = pts.map((p) => p[1]);
+        const wide = Math.max(...xs) - Math.min(...xs),
+          tall = Math.max(...ys) - Math.min(...ys);
+        baseZoom = Math.max(0.04, Math.min((w - 115) / wide, (h - 161) / tall, w / 1490, h / 2870));
+        cx = (Math.max(...xs) + Math.min(...xs)) / 2;
+        cy = (Math.max(...ys) + Math.min(...ys)) / 2 + 8 / baseZoom;
+        scale = baseZoom;
+        pick = hover = null;
+        rank();
+        background();
+      }
+      function background() {
+        canvas.style.touchAction = scale > baseZoom ? "none" : "pan-y";
+        g.setTransform(ratio, 0, 0, ratio, 0, 0);
+        g.fillStyle = "#cbdfea";
+        g.fillRect(0, 0, w, h);
+        g.save();
+        g.translate(w / 2, h / 2);
+        g.scale(scale, scale);
+        g.translate(-cx, -cy);
+        g.fillStyle = "#fbfaf6";
+        g.strokeStyle = "#dfdfd9";
+        g.lineWidth = Math.min(5, 1.1 / scale);
+        g.fill(paths[0]);
+        g.stroke(paths[0]);
+        g.fillStyle = "#c9ddc0";
+        g.fill(paths[1]);
+        g.restore();
+        for (const [s, x, y, angle, minor] of [
+          ["MANHATTAN", -73.963, 40.779, -1.08],
+          ["BROOKLYN", -73.953, 40.675, 0],
+          ["QUEENS", -73.892, 40.748, 0],
+          ["HOBOKEN", -74.036, 40.745, 0],
+          ["JERSEY CITY", -74.061, 40.714, 0],
+          ["THE BRONX", -73.91, 40.827, 0],
+          ["Hudson River", -74.013, 40.75, -1.08, 1],
+          ["East River", -73.967, 40.727, -1.12, 1],
+          ["Upper New York Bay", -74.037, 40.68, 0, 1],
+          ["Central Park", -73.966, 40.782, -1.08, 2],
+          ["Williamsburg", -73.949, 40.712, 0, 2],
+          ["SoHo", -74, 40.724, 0, 2],
+          ["Chelsea", -74.002, 40.746, 0, 2],
+          ["Long Island City", -73.943, 40.746, 0, 2],
+          ["Astoria", -73.922, 40.764, 0, 2],
+          ["Park Slope", -73.98, 40.672, 0, 2],
+          ["Lower East Side", -73.985, 40.715, 0, 2],
+        ]) {
+          if ((minor === 2 && scale < 0.32) || (!minor && scale > 0.4)) continue;
+          const [a, b] = screen(xy(x, y));
+          if (
+            a < 54 ||
+            a > w - 54 ||
+            b < (angle ? 62 : 22) ||
+            b > h - 36 ||
+            (a > w - 95 && b < 178) ||
+            (b < 65 && a < 240)
+          )
+            continue;
+          g.save();
+          g.translate(a, b);
+          g.rotate(angle);
+          g.textAlign = "center";
+          g.letterSpacing = minor ? "0.4px" : "2px";
+          g.font =
+            minor === 1
+              ? "italic 14px Georgia"
+              : (minor ? "550 13px" : "650 12px") + ' "Instrument Sans",sans-serif';
+          g.fillStyle = minor === 1 ? "#55768a" : "#677177";
+          if (minor !== 1) {
+            g.lineWidth = 3;
+            g.strokeStyle = "#fbfaf6";
+            g.strokeText(s, 0, 0);
+          }
+          g.fillText(s, 0, 0);
+          g.restore();
+        }
+        $("minus").disabled = scale <= baseZoom;
+        $("plus").disabled = scale >= baseZoom * 8;
+        paint();
+      }
+      function paint() {
+        if (!w) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(back, 0, 0);
+        ctx.scale(ratio, ratio);
+        const id = hover || pick,
+          linked = new Set([id]);
+        if (id)
+          for (const [a, b, q] of arcs) {
+            if (a !== id && b !== id) continue;
+            linked.add(a);
+            linked.add(b);
+            let [x, y] = screen(point(a)),
+              [u, v] = screen(point(b));
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.quadraticCurveTo((x + u) / 2 + (v - y) / 6, (v + y) / 2 - (u - x) / 6, u, v);
+            ctx.strokeStyle = "#112f58a8";
+            ctx.lineWidth = 1 + q / 14;
+            ctx.stroke();
+          }
+        points = [];
+        let current;
+        const peak = Math.max(1, ...list.map((s) => Math.abs(s.net)));
+        for (const s of list) {
+          let [x, y] = screen(point(s.id)),
+            r =
+              (1.8 + Math.sqrt(Math.abs(s.net) / peak) * 7.5) *
+              Math.min(1.28, Math.sqrt(h / 800) * Math.pow(scale / baseZoom, 0.3));
+          if (s.id === id) current = s;
+          points.push({ x, y, r, id: s.id });
+          ctx.globalAlpha = id && !linked.has(s.id) ? 0.18 : 0.88;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = s.net > 0 ? "#1258dc" : s.net < 0 ? "#e16522" : "#657580";
+          ctx.fill();
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = "white";
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        $("station").hidden = !current;
+        if (current) {
+          const [x, y] = screen(point(id));
+          ctx.beginPath();
+          ctx.arc(x, y, 13, 0, Math.PI * 2);
+          ctx.strokeStyle = "#141f2c";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          $("station").innerHTML =
+            '<div class="row"><strong></strong><button aria-label="Close station"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><p>' +
+            current.add +
+            " added · " +
+            current.out +
+            " removed · " +
+            (current.net > 0 ? "+" : "") +
+            current.net +
+            " net</p>";
+          $("station").querySelector("strong").textContent = db.stations[id][0];
+          $("station").querySelector("button").onclick = () => choose(null);
+        }
+      }
+      function choose(id, center = false) {
+        pick = id;
+        hover = null;
+        rank();
+        if (center && id) {
+          [cx, cy] = point(id);
+          scale = Math.max(scale, baseZoom * 2);
+          background();
+        } else paint();
+      }
+      function zoom(k) {
+        scale = Math.max(baseZoom, Math.min(baseZoom * 8, scale * k));
+        background();
+      }
+      $("plus").onclick = () => zoom(1.45);
+      $("minus").onclick = () => zoom(1 / 1.45);
+      $("reset").onclick = fit;
+      function hit(e) {
+        let near = null,
+          d = e.pointerType === "touch" ? 19 : 11;
+        for (const p of points) {
+          const a = Math.hypot(e.offsetX - p.x, e.offsetY - p.y);
+          if (a < d) {
+            d = a;
+            near = p.id;
+          }
+        }
+        return near;
+      }
+      function pan(x, y) {
+        cx = Math.min(2080, Math.max(-480, x));
+        cy = Math.min(2000, Math.max(-1470, y));
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(background);
+      }
+      canvas.onpointerdown = (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        drag = { x: e.clientX, y: e.clientY, cx, cy };
+        canvas.style.cursor = "grabbing";
+      };
+      canvas.onpointermove = (e) => {
+        if (drag) {
+          if (e.pointerType === "touch" && scale === baseZoom) return;
+          pan(drag.cx - (e.clientX - drag.x) / scale, drag.cy - (e.clientY - drag.y) / scale);
+          return;
+        }
+        const id = hit(e);
+        canvas.style.cursor = id ? "pointer" : "grab";
+        if (hover !== id && !pick) {
+          hover = id;
+          paint();
+        }
+      };
+      canvas.onpointerup = (e) => {
+        if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) {
+          const id = hit(e);
+          choose(id === pick ? null : id, e.pointerType === "touch" && id !== pick);
+        }
+        drag = null;
+        canvas.style.cursor = "grab";
+      };
+      canvas.onpointercancel = () => (drag = null);
+      canvas.onpointerleave = () => {
+        hover = null;
+        paint();
+      };
+      canvas.onkeydown = (e) => {
+        let dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] },
+          a = dirs[e.key];
+        if (a) {
+          e.preventDefault();
+          pan(cx + (a[0] * 60) / scale, cy + (a[1] * 60) / scale);
+        } else if (["+", "="].includes(e.key)) zoom(1.45);
+        else if (e.key === "-") zoom(1 / 1.45);
+        else if (e.key === "Escape") choose(null);
+      };
+      update();
+      new ResizeObserver(resize).observe(canvas);
+      document.fonts.ready.then(resize);
+    </script>
+  </body>
+</html>

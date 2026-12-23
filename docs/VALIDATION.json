@@ -1,0 +1,62 @@
+{
+  "real": true,
+  "source_rows": 6809528,
+  "valid_rows": 6780883,
+  "invalid_rows": 28645,
+  "issue_counts": {
+    "outside_archive_month": 1135,
+    "missing_ride_id": 0,
+    "duplicate_ride_id": 0,
+    "bad_timestamp": 0,
+    "negative_duration": 0,
+    "under_60s": 3,
+    "over_24h": 1787,
+    "missing_start_station": 4362,
+    "missing_end_station": 23980,
+    "missing_coordinates": 27480,
+    "outside_nyc": 0,
+    "test_maintenance": 0,
+    "unknown_rider": 0,
+    "unknown_bike": 0
+  },
+  "sample_divisor": 4,
+  "files": {
+    "dim_date.csv": {
+      "rows": 730,
+      "bytes": 39057
+    },
+    "dim_time.csv": {
+      "rows": 24,
+      "bytes": 346
+    },
+    "dim_station.csv": {
+      "rows": 2410,
+      "bytes": 132790
+    },
+    "dim_rider_type.csv": {
+      "rows": 2,
+      "bytes": 44
+    },
+    "dim_bike_type.csv": {
+      "rows": 2,
+      "bytes": 45
+    },
+    "agg_station_daily.csv": {
+      "rows": 133836,
+      "bytes": 2910416
+    },
+    "dashboard_trips.csv": {
+      "rows": 6780883,
+      "bytes": 271981789
+    },
+    "trip_audit.parquet": {
+      "rows": 6809528,
+      "bytes": 218505937
+    },
+    "fact_trips.csv": {
+      "rows": 1723480,
+      "bytes": 195472993
+    }
+  },
+  "hyper": "BikeShare.hyper contains 7 tables. All row counts match their CSVs."
+}

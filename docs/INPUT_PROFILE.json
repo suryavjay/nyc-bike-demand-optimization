@@ -1,0 +1,173 @@
+{
+  "real": true,
+  "parts": [
+    {
+      "source_part": 1,
+      "archive": "202601-citibike-tripdata.zip",
+      "member": "202601-citibike-tripdata_1.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 1000000,
+      "first_start": "2025-12-30 23:30:09.507000",
+      "last_start": "2026-01-14 18:59:59.453000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 2,
+      "archive": "202601-citibike-tripdata.zip",
+      "member": "202601-citibike-tripdata_2.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 816391,
+      "first_start": "2025-12-31 23:32:23.856000",
+      "last_start": "2026-01-31 23:56:50.315000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 3,
+      "archive": "202607-citibike-tripdata.zip",
+      "member": "202607-citibike-tripdata_1.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 1000000,
+      "first_start": "2026-06-30 06:55:24.767000",
+      "last_start": "2026-07-14 19:59:59.890000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 4,
+      "archive": "202607-citibike-tripdata.zip",
+      "member": "202607-citibike-tripdata_2.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 1000000,
+      "first_start": "2026-06-30 00:23:00.162000",
+      "last_start": "2026-07-14 19:59:58.850000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 5,
+      "archive": "202607-citibike-tripdata.zip",
+      "member": "202607-citibike-tripdata_3.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 1000000,
+      "first_start": "2026-06-30 13:38:42.736000",
+      "last_start": "2026-07-31 23:56:09.708000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 6,
+      "archive": "202607-citibike-tripdata.zip",
+      "member": "202607-citibike-tripdata_4.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 1000000,
+      "first_start": "2026-07-14 20:00:00.172000",
+      "last_start": "2026-07-31 23:57:03.354000",
+      "unparsed_starts": 0
+    },
+    {
+      "source_part": 7,
+      "archive": "202607-citibike-tripdata.zip",
+      "member": "202607-citibike-tripdata_5.csv",
+      "columns": {
+        "ride_id": "VARCHAR",
+        "rideable_type": "VARCHAR",
+        "started_at": "TIMESTAMP",
+        "ended_at": "TIMESTAMP",
+        "start_station_name": "VARCHAR",
+        "start_station_id": "VARCHAR",
+        "end_station_name": "VARCHAR",
+        "end_station_id": "VARCHAR",
+        "start_lat": "DOUBLE",
+        "start_lng": "DOUBLE",
+        "end_lat": "DOUBLE",
+        "end_lng": "DOUBLE",
+        "member_casual": "VARCHAR"
+      },
+      "rows": 993137,
+      "first_start": "2026-07-14 20:00:00.099000",
+      "last_start": "2026-07-31 23:57:24.437000",
+      "unparsed_starts": 0
+    }
+  ]
+}

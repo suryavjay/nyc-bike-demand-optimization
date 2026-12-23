@@ -1,0 +1,91 @@
+table 'fact_trips'
+	lineageTag: 08904605-7c79-577b-80f2-c2d2cd7e0e9b
+
+	column start_date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e84e60c7-48fd-521f-a065-5a52771d043c
+		summarizeBy: none
+		sourceColumn: start_date_key
+
+	column start_time_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 621a6fbe-b8db-5be2-b538-fff968c8dde4
+		summarizeBy: none
+		sourceColumn: start_time_key
+
+	column start_station_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e969abd5-f212-5c5a-ba4e-5ddd67d0f4fe
+		summarizeBy: none
+		sourceColumn: start_station_key
+
+	column end_station_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 53a50303-6200-545e-b085-431947e73fc9
+		summarizeBy: none
+		sourceColumn: end_station_key
+
+	column rider_type_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ec0f743d-e32c-582b-b396-864c948e0b9f
+		summarizeBy: none
+		sourceColumn: rider_type_key
+
+	column bike_type_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: dae2db91-3908-5756-ba99-e8539e2555c5
+		summarizeBy: none
+		sourceColumn: bike_type_key
+
+	column duration_min
+		dataType: double
+		formatString: 0.00
+		lineageTag: fda841e7-aaca-5c50-865a-abbbca3772df
+		summarizeBy: none
+		sourceColumn: duration_min
+
+	column distance_km
+		dataType: double
+		formatString: 0.00
+		lineageTag: 25d55ee6-0da4-5940-a2ef-a6fb15389f3a
+		summarizeBy: none
+		sourceColumn: distance_km
+
+	column is_round_trip
+		dataType: int64
+		formatString: 0
+		lineageTag: 6cb396ee-d275-51cb-9709-77779fd66010
+		summarizeBy: none
+		sourceColumn: is_round_trip
+
+	partition 'fact_trips' = m
+		mode: import
+		source =
+			let
+			    Source = Csv.Document(File.Contents(Text.TrimEnd(DataFolder, {"/", "\"}) & "/dashboard_trips.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+			    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+			    Typed = Table.TransformColumnTypes(Headers, {
+			        {"start_date_key", Int64.Type},
+			        {"start_time_key", Int64.Type},
+			        {"start_station_key", Int64.Type},
+			        {"end_station_key", Int64.Type},
+			        {"rider_type_key", Int64.Type},
+			        {"bike_type_key", Int64.Type},
+			        {"duration_min", type number},
+			        {"distance_km", type number},
+			        {"is_round_trip", Int64.Type}
+			    }, "en-US")
+			in
+			    Typed

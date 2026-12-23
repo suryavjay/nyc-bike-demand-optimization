@@ -1,0 +1,39 @@
+{
+  "name": "BikeShare.json",
+  "dataColors": [
+    "#007F83",
+    "#2166BE",
+    "#D65831",
+    "#112D4E",
+    "#E2AB39",
+    "#766596",
+    "#62B8B3",
+    "#AF3961"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#112D4E",
+  "tableAccent": "#007F83",
+  "good": "#007F83",
+  "neutral": "#D0DCE1",
+  "bad": "#D65831",
+  "minimum": "#E1F4F5",
+  "maximum": "#007F83",
+  "center": "#F2ECD9",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#112D4E"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#4D657A"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#112D4E"
+    }
+  }
+}
